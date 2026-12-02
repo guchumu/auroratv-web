@@ -220,6 +220,7 @@
   let hls = null;
   let hlsPromise = null;
   let current = null;
+  let proxyOK = true; // false cuando la web es estática y hay que leer el panel directamente
 
   const BATCH = 250;
   const STORE = 'aurora.list.url';
@@ -230,7 +231,8 @@
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
   function proxied(u) {
-    return api('api/proxy?u=' + encodeURIComponent(u));
+    // Sin servicio (web estática) se reproduce la URL original: el panel/CDN debe permitir CORS.
+    return proxyOK ? api('api/proxy?u=' + encodeURIComponent(u)) : u;
   }
 
   function setNow(name, state, kind) {
@@ -263,13 +265,35 @@
   }
 
   async function fetchList(url) {
-    const r = await fetch(api('api/m3u?u=' + encodeURIComponent(url)), { cache: 'no-store' });
-    if (!r.ok) {
+    // 1) Proxy del servicio Aurora (evita CORS y reescribe HLS).
+    let r = null;
+    try {
+      r = await fetch(api('api/m3u?u=' + encodeURIComponent(url)), { cache: 'no-store' });
+    } catch { r = null; }
+
+    if (r && r.ok) {
+      proxyOK = true;
+      return r.text();
+    }
+
+    // 404/HTML = esta web no tiene el servicio (GitHub Pages, hosting estático).
+    const noService = !r || r.status === 404 || r.status === 405;
+    if (!noService) {
       let msg = 'No se pudo leer la lista (HTTP ' + r.status + ').';
       try { const j = await r.json(); if (j && j.error) msg = j.error; } catch {}
       throw new Error(msg);
     }
-    return r.text();
+
+    // 2) Sin servicio: lectura directa. Funciona si el panel manda Access-Control-Allow-Origin.
+    let d;
+    try {
+      d = await fetch(url, { cache: 'no-store', mode: 'cors' });
+    } catch {
+      throw new Error('Esta web no tiene el servicio de Aurora (proxy M3U/HLS) y el panel no permite leer la lista desde el navegador (CORS). Abre la web desde node server/index.js o define window.AURORA_API_BASE.');
+    }
+    if (!d.ok) throw new Error('El panel respondió HTTP ' + d.status + ' al pedir la lista.');
+    proxyOK = false;
+    return d.text();
   }
 
   function loadHlsLib() {
@@ -509,6 +533,9 @@
       if (!parsed.length) throw new Error('La lista no contiene canales (¿es una M3U válida?).');
       channels = parsed;
       current = null;
+      if (!proxyOK) {
+        showBanner('Modo directo (sin proxy): la lista se leyó del panel. Si un canal no arranca, el panel no permite CORS: sirve la web con node server/index.js.', false);
+      }
       localStorage.setItem(STORE, raw);
       buildGroups();
       applyFilter(true);
