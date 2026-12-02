@@ -1,0 +1,17 @@
+DirectoryIndex index.html
+AddType application/vnd.android.package-archive .apk
+AddType application/vnd.apple.mpegurl .m3u8
+AddType application/json .json
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteRule ^player/?$ player.html [L]
+  RewriteRule ^versiones/?$ versiones.html [L]
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(apk|sha256)$">
+    Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  <FilesMatch "version\.json$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>

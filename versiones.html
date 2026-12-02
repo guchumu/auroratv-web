@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora TV — Versiones</title>
+<meta name="description" content="Histórico de versiones de Aurora TV: changelog, tamaño y SHA-256 de cada APK publicada." />
+<style>
+  :root {
+    --bg: #05060e; --bg2: #0a1020; --panel: #0d1428;
+    --line: rgba(255,255,255,.09); --text: #eef1ff; --muted: #9aa3c0;
+    --aqua: #22d3ee; --violet: #8b5cf6; --pink: #f472b6; --ok: #34d399;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  .aurora-text {
+    background: linear-gradient(90deg, var(--aqua), var(--violet) 60%, var(--pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20; background: rgba(5,6,14,.86);
+    backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
+  }
+  .bar { max-width: 1000px; margin: 0 auto; padding: 0 20px; height: 62px; display: flex; align-items: center; gap: 22px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .4px; }
+  .brand svg { width: 30px; height: 30px; }
+  .bar nav { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .bar nav a { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .bar nav a:hover { color: var(--text); }
+  .bar nav a.cta {
+    color: #fff; background: linear-gradient(90deg, #0ea5c7, #6366f1 70%, #8b5cf6);
+    padding: 8px 16px; border-radius: 10px;
+  }
+  main { max-width: 1000px; margin: 0 auto; padding: 52px 20px 72px; }
+  .head { margin-bottom: 34px; }
+  .head .kicker {
+    display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--aqua); margin-bottom: 12px;
+  }
+  .head h1 { font-size: 40px; font-weight: 900; letter-spacing: -1px; margin-bottom: 10px; }
+  .head p { color: var(--muted); max-width: 680px; }
+  .head code { background: rgba(255,255,255,.07); padding: 2px 6px; border-radius: 5px; font-size: 12.5px; }
+
+  .list { display: flex; flex-direction: column; gap: 16px; }
+  .ver {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px 24px; display: grid; grid-template-columns: 1fr auto; gap: 18px;
+  }
+  .ver.latest { border-color: rgba(34,211,238,.32); box-shadow: 0 10px 40px rgba(34,211,238,.08); }
+  @media (max-width: 700px) { .ver { grid-template-columns: 1fr; } .head h1 { font-size: 30px; } }
+  .ver-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ver h2 { font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+  .tag {
+    font-size: 11px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(52,211,153,.35);
+    color: #bbf7d0; background: rgba(52,211,153,.1);
+  }
+  .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; display: flex; gap: 6px 14px; flex-wrap: wrap; }
+  .ver ul { margin: 0 0 4px 18px; color: var(--muted); font-size: 14px; }
+  .ver li { margin: 3px 0; }
+  .actions { display: flex; flex-direction: column; gap: 10px; justify-content: center; align-items: stretch; min-width: 190px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    font-weight: 700; font-size: 14px; padding: 11px 18px; border-radius: 11px;
+    color: #fff; background: linear-gradient(90deg, #0ea5c7, #6366f1 70%, #8b5cf6);
+    border: 0; cursor: pointer; white-space: nowrap;
+  }
+  .btn.ghost { background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--muted); font-weight: 600; font-size: 12px; }
+  .btn.ghost:hover { color: var(--text); }
+  .sha { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10.5px; color: var(--muted); word-break: break-all; text-align: center; }
+  .note {
+    margin-top: 34px; border: 1px solid var(--line); background: rgba(255,255,255,.025);
+    border-radius: 14px; padding: 18px 20px; color: var(--muted); font-size: 13.5px;
+  }
+  .note strong { color: var(--text); }
+  .error { color: #fecdd3; background: rgba(251,113,133,.08); border: 1px solid rgba(251,113,133,.3); padding: 14px 16px; border-radius: 12px; }
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; padding: 18px 20px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#f472b6"/>
+        </linearGradient></defs>
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="url(#g1)" opacity=".18"/>
+        <path d="M14 32 L22 14 L27 22 L31 17 L35 32 Z" fill="url(#g1)"/>
+      </svg>
+      <span><span class="aurora-text">Aurora</span> TV</span>
+    </a>
+    <nav>
+      <a href="./">Inicio</a>
+      <a href="player.html">Reproductor web</a>
+      <a class="cta" href="downloads/AuroraTV-1.1.1.apk">Descargar APK</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="head">
+    <span class="kicker">Histórico de versiones</span>
+    <h1>Todas las <span class="aurora-text">versiones</span> de Aurora TV</h1>
+    <p>Cada APK publicada, con su changelog y su SHA-256. La app comprueba
+      <code>/update/version.json</code> una vez al día y avisa cuando hay una versión nueva.</p>
+  </div>
+
+  <div class="list" id="list">
+    <p class="error">Cargando versiones…</p>
+  </div>
+
+  <div class="note">
+    <strong>Cómo se actualiza la app.</strong> La APK instalada compara su <code>versionCode</code> con el del
+    manifiesto <a href="update/version.json" style="color:var(--aqua)"><code>/update/version.json</code></a>.
+    Si el del servidor es mayor, ofrece descargar la APK y abrir el instalador de Android. Los APK de esta
+    página son los mismos que sirve la OTA.
+  </div>
+</main>
+
+<footer>Aurora TV · Hecho con cariño para el salón.</footer>
+
+<script>
+(() => {
+  'use strict';
+  const list = document.getElementById('list');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function size(bytes) {
+    const n = Number(bytes || 0);
+    if (!n) return '—';
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
+  }
+  function date(iso) {
+    if (!iso) return '';
+    try {
+      return new Date(iso + 'T00:00:00').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch { return iso; }
+  }
+
+  async function copy(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+      const old = btn.textContent;
+      btn.textContent = 'Copiado ✓';
+      setTimeout(() => { btn.textContent = old; }, 1400);
+    } catch {
+      prompt('SHA-256', text);
+    }
+  }
+
+  function render(data) {
+    if (!data || !Array.isArray(data.versions) || !data.versions.length) throw new Error('Sin versiones publicadas.');
+    list.innerHTML = data.versions.map((v) => {
+      const latest = v.versionName === data.latest;
+      const apk = v.apk || ('downloads/AuroraTV-' + v.versionName + '.apk');
+      return `
+      <article class="ver${latest ? ' latest' : ''}">
+        <div>
+          <div class="ver-top">
+            <h2>v${esc(v.versionName)}</h2>
+            ${latest ? '<span class="tag">Última</span>' : ''}
+          </div>
+          <div class="meta">
+            <span>${esc(date(v.date))}</span>
+            <span>${esc(size(v.size))}</span>
+            <span>versionCode ${esc(v.versionCode)}</span>
+          </div>
+          <ul>${(v.changelog || []).map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
+        </div>
+        <div class="actions">
+          <a class="btn" href="${esc(apk)}">Descargar APK</a>
+          ${v.sha256 ? `<button class="btn ghost" data-sha="${esc(v.sha256)}">Copiar SHA-256</button>
+          <div class="sha">${esc(v.sha256)}</div>` : ''}
+        </div>
+      </article>`;
+    }).join('');
+
+    list.querySelectorAll('button[data-sha]').forEach((btn) => {
+      btn.addEventListener('click', () => copy(btn.dataset.sha, btn));
+    });
+  }
+
+  fetch('versions.json', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(render)
+    .catch((e) => {
+      list.innerHTML = '<p class="error">No se pudo cargar el histórico de versiones (' + esc(e.message) +
+        '). Comprueba que versions.json está publicado junto a esta página.</p>';
+    });
+})();
+</script>
+</body>
+</html>

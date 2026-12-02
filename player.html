@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurora TV — Reproductor web</title>
+<meta name="description" content="Reproduce tu lista M3U en el navegador. Sin instalar nada: pega el enlace, elige un canal y listo." />
+<style>
+  :root {
+    --bg: #05060e;
+    --bg2: #0a1020;
+    --panel: #0d1428;
+    --line: rgba(255,255,255,0.09);
+    --text: #eef1ff;
+    --muted: #9aa3c0;
+    --aqua: #22d3ee;
+    --violet: #8b5cf6;
+    --pink: #f472b6;
+    --ok: #34d399;
+    --bad: #fb7185;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    display: flex; flex-direction: column; min-height: 100vh;
+  }
+  a { color: inherit; text-decoration: none; }
+  .aurora-text {
+    background: linear-gradient(90deg, var(--aqua), var(--violet) 60%, var(--pink));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(5,6,14,.86); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { max-width: 1400px; margin: 0 auto; padding: 0 20px; height: 62px; display: flex; align-items: center; gap: 22px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .4px; }
+  .brand svg { width: 30px; height: 30px; }
+  .bar nav { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  .bar nav a { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .bar nav a:hover { color: var(--text); }
+  .bar nav a.cta {
+    color: #fff; background: linear-gradient(90deg, #0ea5c7, #6366f1 70%, #8b5cf6);
+    padding: 8px 16px; border-radius: 10px;
+  }
+  main { width: 100%; max-width: 1400px; margin: 0 auto; padding: 20px; flex: 1; }
+
+  .banner {
+    border: 1px solid rgba(251,113,133,.35); background: rgba(251,113,133,.08);
+    color: #fecdd3; border-radius: 12px; padding: 12px 16px; font-size: 13.5px; margin-bottom: 16px;
+  }
+  .banner.ok { border-color: rgba(52,211,153,.3); background: rgba(52,211,153,.07); color: #bbf7d0; }
+
+  .load { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+  .load input {
+    flex: 1; min-width: 260px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 12px; padding: 13px 15px; color: var(--text); font-size: 14px; outline: none;
+  }
+  .load input:focus { border-color: rgba(34,211,238,.5); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    border: 0; cursor: pointer; font-weight: 700; font-size: 14.5px;
+    padding: 13px 22px; border-radius: 12px; color: #fff;
+    background: linear-gradient(90deg, #0ea5c7, #6366f1 70%, #8b5cf6);
+  }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.ghost { background: rgba(255,255,255,.06); border: 1px solid var(--line); color: var(--text); }
+  .hint { color: var(--muted); font-size: 12.5px; margin: -8px 0 16px; }
+  code { background: rgba(255,255,255,.07); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 18px; align-items: start; }
+  @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+
+  .stage { background: #000; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; position: relative; }
+  .stage video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+  .stage .empty {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+    padding: 24px; color: var(--muted); font-size: 14px;
+    background: radial-gradient(600px 300px at 50% 10%, rgba(34,211,238,.10), transparent 70%), #05060e;
+    pointer-events: none;
+  }
+  .stage .empty strong { display: block; color: var(--text); font-size: 16px; margin-bottom: 6px; }
+  .now {
+    display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+    border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); background: var(--bg2);
+    min-height: 46px;
+  }
+  .now .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  .now.live .dot { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+  .now.error .dot { background: var(--bad); }
+  .now .name { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .now .state { margin-left: auto; flex: none; }
+
+  .side { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .side-head { padding: 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .side-head .count { font-size: 12px; color: var(--muted); }
+  .side-head input, .side-head select {
+    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 11px; font-size: 13px; outline: none;
+  }
+  .channels { max-height: 62vh; overflow: auto; }
+  .ch {
+    width: 100%; text-align: left; border: 0; background: transparent; color: var(--text);
+    display: flex; align-items: center; gap: 10px; padding: 9px 12px; cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .ch:hover { background: rgba(34,211,238,.07); }
+  .ch.active { background: rgba(34,211,238,.12); box-shadow: inset 3px 0 0 var(--aqua); }
+  .ch img { width: 28px; height: 28px; object-fit: contain; border-radius: 6px; background: rgba(255,255,255,.04); flex: none; }
+  .ch .txt { min-width: 0; }
+  .ch .n { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch .g { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch.play .txt { color: var(--aqua); }
+  .more { width: 100%; padding: 12px; background: rgba(255,255,255,.03); border: 0; color: var(--muted); cursor: pointer; font-size: 12.5px; }
+  .empty-list { padding: 22px; color: var(--muted); font-size: 13px; text-align: center; }
+
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12.5px; padding: 18px 20px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="./">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#f472b6"/>
+        </linearGradient></defs>
+        <rect x="4" y="4" width="40" height="40" rx="12" fill="url(#g1)" opacity=".18"/>
+        <path d="M14 32 L22 14 L27 22 L31 17 L35 32 Z" fill="url(#g1)"/>
+      </svg>
+      <span><span class="aurora-text">Aurora</span> TV</span>
+    </a>
+    <nav>
+      <a href="./">Inicio</a>
+      <a href="versiones.html">Versiones</a>
+      <a class="cta" href="downloads/AuroraTV-1.1.1.apk">Descargar APK</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div id="banner" class="banner" hidden></div>
+
+  <form class="load" id="load">
+    <input id="url" type="url" inputmode="url" spellcheck="false" autocomplete="off"
+           placeholder="Enlace M3U de tu lista (https://…/get.php?username=…&type=m3u_plus)" />
+    <button class="btn" id="go" type="submit">Cargar lista</button>
+  </form>
+  <p class="hint">
+    También vale cualquier enlace <code>.m3u</code> / <code>.m3u8</code>. La lista se lee a través de tu servidor
+    Aurora para saltar el bloqueo CORS del panel; el vídeo se reproduce en tu navegador.
+  </p>
+
+  <div class="layout">
+    <section class="stage">
+      <video id="video" controls playsinline preload="none"></video>
+      <div class="empty" id="empty">
+        <div><strong>Elige un canal para empezar</strong>Pega tu enlace M3U arriba y pulsa «Cargar lista».</div>
+      </div>
+      <div class="now" id="now">
+        <span class="dot"></span>
+        <span class="name" id="now-name">Sin reproducción</span>
+        <span class="state" id="now-state"></span>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="side-head">
+        <div class="count" id="count">0 canales</div>
+        <input id="search" type="search" placeholder="Buscar canal…" autocomplete="off" />
+        <select id="group"><option value="">Todas las categorías</option></select>
+      </div>
+      <div class="channels" id="channels">
+        <div class="empty-list">Aún no hay lista cargada.</div>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  Aurora TV · El enlace de tu lista solo se usa para leerla en este servidor. El vídeo viaja por el proxy del servidor,
+  no se guarda.
+  <a href="./" style="color:var(--aqua)">Volver a la web</a>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  // Si la web y el servicio viven en hosts distintos, define aquí la base (ej. "https://mi-servidor").
+  const API_BASE = (window.AURORA_API_BASE || '').replace(/\/$/, '');
+  const api = (path) => {
+    const clean = path.replace(/^\//, '');
+    return API_BASE ? API_BASE + '/' + clean : clean;
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const video = $('video');
+  const empty = $('empty');
+  const banner = $('banner');
+  const now = $('now');
+  const nowName = $('now-name');
+  const nowState = $('now-state');
+  const listEl = $('channels');
+  const countEl = $('count');
+  const searchEl = $('search');
+  const groupEl = $('group');
+  const urlEl = $('url');
+  const goBtn = $('go');
+
+  let channels = [];
+  let groups = [];
+  let filtered = [];
+  let shown = 0;
+  let hls = null;
+  let hlsPromise = null;
+  let current = null;
+
+  const BATCH = 250;
+  const STORE = 'aurora.list.url';
+
+  // ---------------------------------------------------------------- utilidades
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  function proxied(u) {
+    return api('api/proxy?u=' + encodeURIComponent(u));
+  }
+
+  function setNow(name, state, kind) {
+    nowName.textContent = name || 'Sin reproducción';
+    nowState.textContent = state || '';
+    now.className = 'now' + (kind ? ' ' + kind : '');
+  }
+
+  function showBanner(text, ok) {
+    banner.hidden = !text;
+    banner.textContent = text || '';
+    banner.className = 'banner' + (ok ? ' ok' : '');
+  }
+
+  function humanError(e) {
+    const m = (e && e.message) || String(e || 'Error');
+    return m.length > 160 ? m.slice(0, 157) + '…' : m;
+  }
+
+  // ---------------------------------------------------------------- API
+
+  async function checkService() {
+    try {
+      const r = await fetch(api('api/health'), { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      showBanner('', true);
+    } catch {
+      showBanner('No se detecta el servicio de Aurora en este servidor: el reproductor necesita server/index.js (proxy M3U/HLS). La web y las descargas funcionan igual.', false);
+    }
+  }
+
+  async function fetchList(url) {
+    const r = await fetch(api('api/m3u?u=' + encodeURIComponent(url)), { cache: 'no-store' });
+    if (!r.ok) {
+      let msg = 'No se pudo leer la lista (HTTP ' + r.status + ').';
+      try { const j = await r.json(); if (j && j.error) msg = j.error; } catch {}
+      throw new Error(msg);
+    }
+    return r.text();
+  }
+
+  function loadHlsLib() {
+    if (window.Hls) return Promise.resolve(window.Hls);
+    if (hlsPromise) return hlsPromise;
+    hlsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js';
+      s.onload = () => window.Hls ? resolve(window.Hls) : reject(new Error('hls.js no cargó'));
+      s.onerror = () => reject(new Error('No se pudo cargar hls.js (revisa tu conexión).'));
+      document.head.appendChild(s);
+    });
+    return hlsPromise;
+  }
+
+  // ---------------------------------------------------------------- M3U
+
+  function parseM3U(text) {
+    const lines = text.split(/\r?\n/);
+    const out = [];
+    let info = null;
+    let group = '';
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i].trim();
+      if (!line) continue;
+      if (line.startsWith('#EXTINF')) {
+        const attrs = {};
+        const re = /([a-zA-Z0-9_-]+)="([^"]*)"/g;
+        let m;
+        while ((m = re.exec(line))) attrs[m[1].toLowerCase()] = m[2];
+        const comma = line.lastIndexOf(',');
+        info = {
+          name: (comma >= 0 ? line.slice(comma + 1) : '').trim() || 'Canal',
+          logo: attrs['tvg-logo'] || '',
+          group: attrs['group-title'] || group || 'Sin categoría',
+          url: '',
+        };
+        continue;
+      }
+      if (line.startsWith('#EXTGRP:')) {
+        group = line.slice('#EXTGRP:'.length).trim();
+        if (info && (!info.group || info.group === 'Sin categoría')) info.group = group || info.group;
+        continue;
+      }
+      if (line.startsWith('#')) continue;
+      if (info) {
+        info.url = line;
+        if (!info.group) info.group = group || 'Sin categoría';
+        out.push(info);
+        info = null;
+      } else if (/^https?:\/\//i.test(line)) {
+        out.push({ name: 'Canal ' + (out.length + 1), logo: '', group: 'Sin categoría', url: line });
+      }
+    }
+    return out;
+  }
+
+  function buildGroups() {
+    const set = new Set(channels.map((c) => c.group || 'Sin categoría'));
+    groups = [...set].sort((a, b) => a.localeCompare(b, 'es'));
+    groupEl.innerHTML = '<option value="">Todas las categorías</option>' +
+      groups.map((g) => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  }
+
+  // ---------------------------------------------------------------- render lista
+
+  function applyFilter(resetScroll) {
+    const q = norm(searchEl.value.trim());
+    const g = groupEl.value;
+    filtered = channels.filter((c) => {
+      if (g && (c.group || 'Sin categoría') !== g) return false;
+      return !q || norm(c.name).includes(q) || norm(c.group).includes(q);
+    });
+    shown = 0;
+    listEl.innerHTML = '';
+    countEl.textContent = `${filtered.length} canal${filtered.length === 1 ? '' : 'es'}` +
+      (filtered.length !== channels.length ? ` de ${channels.length}` : '');
+    if (!filtered.length) {
+      listEl.innerHTML = '<div class="empty-list">Ningún canal coincide.</div>';
+      return;
+    }
+    renderMore();
+    if (resetScroll) listEl.scrollTop = 0;
+  }
+
+  function renderMore() {
+    if (shown >= filtered.length) return;
+    const end = Math.min(shown + BATCH, filtered.length);
+    const frag = document.createDocumentFragment();
+    for (let i = shown; i < end; i++) {
+      const c = filtered[i];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ch' + (current === c ? ' active' : '');
+      b.dataset.i = String(i);
+      b.innerHTML =
+        (c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : '') +
+        `<span class="txt"><span class="n">${esc(c.name)}</span><span class="g">${esc(c.group)}</span></span>`;
+      frag.appendChild(b);
+    }
+    const more = listEl.querySelector('.more');
+    if (more) more.remove();
+    listEl.appendChild(frag);
+    shown = end;
+    if (shown < filtered.length) {
+      const m = document.createElement('button');
+      m.type = 'button';
+      m.className = 'more';
+      m.textContent = `Mostrar más (${filtered.length - shown} restantes)`;
+      m.addEventListener('click', renderMore);
+      listEl.appendChild(m);
+    }
+  }
+
+  function highlight(ch) {
+    current = ch;
+    listEl.querySelectorAll('.ch').forEach((el) => el.classList.remove('active'));
+    const idx = filtered.indexOf(ch);
+    if (idx >= 0) {
+      // Si el canal aún no está pintado, amplía por lotes hasta encontrarlo.
+      while (shown <= idx && shown < filtered.length) renderMore();
+      const el = listEl.querySelector(`.ch[data-i="${idx}"]`);
+      if (el) { el.classList.add('active'); el.scrollIntoView({ block: 'nearest' }); }
+    }
+  }
+
+  // ---------------------------------------------------------------- play
+
+  function stopPlayback() {
+    if (hls) { hls.destroy(); hls = null; }
+    video.removeAttribute('src');
+    video.load();
+  }
+
+  async function play(ch) {
+    stopPlayback();
+    current = ch;
+    highlight(ch);
+    empty.hidden = true;
+    setNow(ch.name, 'Cargando…', '');
+
+    const src = proxied(ch.url);
+    const isHls = /\.m3u8(\?|$)/i.test(ch.url) || !/\.[a-z0-9]{2,5}(\?|$)/i.test(ch.url);
+
+    try {
+      if (isHls) {
+        const Hls = await loadHlsLib();
+        if (Hls.isSupported()) {
+          hls = new Hls({
+            lowLatencyMode: true,
+            backBufferLength: 60,
+            maxBufferLength: 30,
+            enableWorker: true,
+          });
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            setNow(ch.name, 'En directo', 'live');
+            video.play().catch(() => setNow(ch.name, 'Pulsa play para empezar', 'live'));
+          });
+          hls.on(Hls.Events.ERROR, (_evt, data) => {
+            if (!data.fatal) return;
+            const detail = data.details || 'error';
+            if (detail === 'bufferStalledError') return;
+            setNow(ch.name, 'No se puede reproducir: ' + polite(detail), 'error');
+          });
+          hls.loadSource(src);
+          hls.attachMedia(video);
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = src;
+          video.play().catch(() => {});
+          setNow(ch.name, 'En directo', 'live');
+        } else {
+          throw new Error('Este navegador no soporta HLS (hls.js no disponible).');
+        }
+      } else {
+        // Flujo progresivo (.ts, .mp4…): el navegador decide si puede.
+        video.src = src;
+        video.play().catch(() => {});
+        setNow(ch.name, 'Reproduciendo', 'live');
+      }
+    } catch (e) {
+      setNow(ch.name, humanError(e), 'error');
+    }
+  }
+
+  function polite(detail) {
+    const map = {
+      manifestLoadError: 'no se pudo leer el manifiesto',
+      manifestParsingError: 'manifiesto no válido',
+      levelLoadError: 'no se pudo cargar el canal',
+      levelLoadTimeOut: 'el panel no responde',
+      fragLoadError: 'segmento no disponible',
+      fragLoadTimeOut: 'el panel no responde',
+      keyLoadError: 'clave de cifrado no disponible',
+      mediaError: 'error del reproductor',
+    };
+    return map[detail] || detail;
+  }
+
+  // ---------------------------------------------------------------- eventos
+
+  video.addEventListener('playing', () => {
+    if (current) setNow(current.name, 'En directo', 'live');
+  });
+  video.addEventListener('waiting', () => {
+    if (current) setNow(current.name, 'Buffering…', '');
+  });
+  video.addEventListener('error', () => {
+    if (hls) return; // hls.js tiene su propio manejador
+    if (current) setNow(current.name, 'El navegador no puede reproducir este formato. Prueba con otro canal o con la APK.', 'error');
+  });
+
+  listEl.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.ch');
+    if (!btn) return;
+    const ch = filtered[Number(btn.dataset.i)];
+    if (ch) play(ch);
+  });
+
+  searchEl.addEventListener('input', () => applyFilter(true));
+  groupEl.addEventListener('change', () => applyFilter(true));
+
+  $('load').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const raw = urlEl.value.trim();
+    if (!raw) return;
+    if (!/^https?:\/\//i.test(raw)) {
+      showBanner('El enlace debe empezar por http:// o https://.', false);
+      return;
+    }
+    goBtn.disabled = true;
+    goBtn.textContent = 'Cargando…';
+    showBanner('', true);
+    try {
+      const text = await fetchList(raw);
+      const parsed = parseM3U(text);
+      if (!parsed.length) throw new Error('La lista no contiene canales (¿es una M3U válida?).');
+      channels = parsed;
+      current = null;
+      localStorage.setItem(STORE, raw);
+      buildGroups();
+      applyFilter(true);
+      empty.hidden = false;
+      empty.innerHTML = '<div><strong>' + parsed.length + ' canales cargados</strong>Elige uno en la lista para reproducirlo.</div>';
+    } catch (e) {
+      showBanner(humanError(e), false);
+    } finally {
+      goBtn.disabled = false;
+      goBtn.textContent = 'Cargar lista';
+    }
+  });
+
+  video.addEventListener('play', () => { empty.hidden = true; });
+
+  // ---------------------------------------------------------------- arranque
+
+  checkService();
+
+  const params = new URLSearchParams(location.search);
+  const initial = params.get('list') || params.get('url') || localStorage.getItem(STORE) || '';
+  if (initial) {
+    urlEl.value = initial;
+    $('load').requestSubmit();
+  }
+})();
+</script>
+</body>
+</html>
