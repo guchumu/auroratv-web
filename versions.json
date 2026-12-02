@@ -1,6 +1,18 @@
 {
-  "latest": "1.2.2",
+  "latest": "1.2.3",
   "versions": [
+    {
+      "versionCode": 16,
+      "versionName": "1.2.3",
+      "date": "2026-12-02",
+      "size": 9180030,
+      "sha256": "8fdbbf954255c2d66ac9a2e98d45df930527166406310de8b07881da4fd1838a",
+      "apk": "downloads/AuroraTV-1.2.3.apk",
+      "changelog": [
+        "Estadísticas en Ajustes: se puede dejar el panel técnico siempre visible al abrir un canal.",
+        "El botón STATS del reproductor recuerda la elección."
+      ]
+    },
     {
       "versionCode": 15,
       "versionName": "1.2.2",

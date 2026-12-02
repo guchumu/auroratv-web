@@ -1,6 +1,6 @@
 {
-  "versionCode": 15,
-  "versionName": "1.2.2",
-  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.2.apk",
-  "changelog": "Test de velocidad robusto al conectar la VPN (precalentamiento + reintento)."
+  "versionCode": 16,
+  "versionName": "1.2.3",
+  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.3.apk",
+  "changelog": "Estadísticas configurables desde Ajustes y botón STATS persistente."
 }
