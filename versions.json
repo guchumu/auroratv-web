@@ -1,6 +1,19 @@
 {
-  "latest": "1.2.4",
+  "latest": "1.2.5",
   "versions": [
+    {
+      "versionCode": 18,
+      "versionName": "1.2.5",
+      "date": "2026-12-03",
+      "size": 9180030,
+      "sha256": "d9ee578257a63065907ffccb88ae0ee98fbc596a20b72ffc2cf75df153c3c01d",
+      "apk": "downloads/AuroraTV-1.2.5.apk",
+      "changelog": [
+        "Categorías: navegación en cola (varias pulsaciones seguidas), scroll solo al cruzar el borde y saltos de 5 con PÁG/CHANNEL.",
+        "Canales sin logo: inicial con color de respaldo (también si la URL falla).",
+        "Nombres limpios: fuera ES, ES: y EU|ES en canales y categorías."
+      ]
+    },
     {
       "versionCode": 17,
       "versionName": "1.2.4",
