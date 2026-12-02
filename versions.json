@@ -1,6 +1,19 @@
 {
-  "latest": "1.1.1",
+  "latest": "1.2.0",
   "versions": [
+    {
+      "versionCode": 13,
+      "versionName": "1.2.0",
+      "date": "2026-12-02",
+      "size": 9141046,
+      "sha256": "6b0b3138d0317ec12cbf60d1f7efab29fdddb06df09c5a1998541b17c2b1bffe",
+      "apk": "downloads/AuroraTV-1.2.0.apk",
+      "changelog": [
+        "Estadísticas completas: bajada/subida real, bitrate de vídeo y de red, búfer, caídos y consumo de la sesión.",
+        "La VPN se ve en las stats: estado, IP de salida y WARP on/off con una traza a 1.1.1.1 (diagnóstico de túnel sin salida).",
+        "WARP con MTU 1280: evita cortes cuando el enlace tiene MTU bajo (PPPoE)."
+      ]
+    },
     {
       "versionCode": 12,
       "versionName": "1.1.1",

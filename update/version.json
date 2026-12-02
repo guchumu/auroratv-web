@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "1.1.1",
-  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.1.1.apk",
-  "changelog": "El cartel de error ya se puede cerrar (Reintentar / Atrás) + VPN WARP integrada."
+  "versionCode": 13,
+  "versionName": "1.2.0",
+  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.0.apk",
+  "changelog": "Stats completas (bajada/subida, bitrate, VPN e IP de salida) + WARP con MTU 1280."
 }
