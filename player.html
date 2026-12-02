@@ -192,8 +192,12 @@
 (() => {
   'use strict';
 
-  // Si la web y el servicio viven en hosts distintos, define aquí la base (ej. "https://mi-servidor").
-  const API_BASE = (window.AURORA_API_BASE || '').replace(/\/$/, '');
+  // Base del servicio (proxy). Prioridad: ?api=… > localStorage > window.AURORA_API_BASE.
+  // Ejemplo: /player.html?api=https://mi-servidor
+  const params0 = new URLSearchParams(location.search);
+  const apiParam = (params0.get('api') || '').trim().replace(/\/$/, '');
+  if (apiParam) { try { localStorage.setItem('aurora.api', apiParam); } catch {} }
+  const API_BASE = (apiParam || localStorage.getItem('aurora.api') || window.AURORA_API_BASE || '').replace(/\/$/, '');
   const api = (path) => {
     const clean = path.replace(/^\//, '');
     return API_BASE ? API_BASE + '/' + clean : clean;
@@ -265,6 +269,11 @@
   }
 
   async function fetchList(url) {
+    // Un panel HTTP desde una web HTTPS lo bloquea el navegador (mixed content), no es CORS.
+    if (!API_BASE && location.protocol === 'https:' && /^http:\/\//i.test(url)) {
+      throw new Error('El panel es HTTP y esta web es HTTPS: el navegador bloquea la mezcla (mixed content). Necesita el proxy del servicio (node server/index.js) o abre el reproductor por HTTP dentro de tu red.');
+    }
+
     // 1) Proxy del servicio Aurora (evita CORS y reescribe HLS).
     let r = null;
     try {
