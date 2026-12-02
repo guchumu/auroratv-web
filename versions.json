@@ -1,6 +1,18 @@
 {
-  "latest": "1.2.1",
+  "latest": "1.2.2",
   "versions": [
+    {
+      "versionCode": 15,
+      "versionName": "1.2.2",
+      "date": "2026-12-02",
+      "size": 9180026,
+      "sha256": "c610468f8d1f5d2b34483a27e2d68e5c253bad5a106ec95ff5557f41e8bffe01",
+      "apk": "downloads/AuroraTV-1.2.2.apk",
+      "changelog": [
+        "Test de velocidad: precalienta DNS/TLS y reintenta la bajada; evita el 0 justo al conectar la VPN.",
+        "Registro de diagnóstico del test (AuroraSpeed)."
+      ]
+    },
     {
       "versionCode": 14,
       "versionName": "1.2.1",
