@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Netcheck</title>
+<body style="background:#05060e;color:#d7f7ff;font:16px monospace;padding:20px;white-space:pre-wrap" id="o">ejecutando…</body>
+<script>
+const out=[]; const o=document.getElementById('o');
+const log=s=>{out.push(s);o.textContent=out.join('\n');};
+async function get(u,ms=30000){
+  const t0=performance.now(); const c=new AbortController(); const to=setTimeout(()=>c.abort(),ms);
+  try{
+    const r=await fetch(u,{cache:'no-store',signal:c.signal});
+    const b=await r.arrayBuffer();
+    const dt=(performance.now()-t0)/1000;
+    const mbps=b.byteLength>0? (b.byteLength*8/dt/1e6):0;
+    log(`${u.replace('https://','')} → HTTP ${r.status} ${b.byteLength}B ${dt.toFixed(2)}s ${mbps.toFixed(1)} Mbps`);
+  }catch(e){ log(`${u.replace('https://','')} → ERR ${e.name} ${e.message}`); }
+  finally{ clearTimeout(to); }
+}
+(async()=>{
+  log('UA: '+navigator.userAgent);
+  await get('https://1.1.1.1/cdn-cgi/trace',10000);
+  await get('https://speed.cloudflare.com/__down?bytes=1000');
+  await get('https://speed.cloudflare.com/__down?bytes=1000000');
+  await get('https://speed.cloudflare.com/__down?bytes=20000000',60000);
+  log('fin');
+})();
+</script>
+</html>
