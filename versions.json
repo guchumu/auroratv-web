@@ -1,6 +1,18 @@
 {
-  "latest": "1.2.3",
+  "latest": "1.2.4",
   "versions": [
+    {
+      "versionCode": 17,
+      "versionName": "1.2.4",
+      "date": "2026-12-02",
+      "size": 9180026,
+      "sha256": "820a312078d358c72fc2202bf124087089a87c4555ba7283e1042f9643af41ca",
+      "apk": "downloads/AuroraTV-1.2.4.apk",
+      "changelog": [
+        "La VPN solo se marca Conectada cuando el túnel ya cursa tráfico (sonda a 1.1.1.1, hasta 20 s).",
+        "Evita el test de velocidad a 0 y el canal colgado justo después de conectar."
+      ]
+    },
     {
       "versionCode": 16,
       "versionName": "1.2.3",

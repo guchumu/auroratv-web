@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "1.2.3",
-  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.3.apk",
-  "changelog": "Estadísticas configurables desde Ajustes y botón STATS persistente."
+  "versionCode": 17,
+  "versionName": "1.2.4",
+  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.4.apk",
+  "changelog": "La VPN espera a tener salida real antes de marcar Conectada."
 }
