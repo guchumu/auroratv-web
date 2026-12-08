@@ -1,6 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "1.2.5",
-  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.5.apk",
-  "changelog": "Categorías más rápidas, logos con inicial y nombres sin ES."
+  "versionCode": 19,
+  "versionName": "1.2.6",
+  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.6.apk",
+  "changelog": "Actualización obligatoria automática. Incluye el arreglo del reproductor web.",
+  "force": true
 }

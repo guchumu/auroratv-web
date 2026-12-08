@@ -1,6 +1,18 @@
 {
-  "latest": "1.2.5",
+  "latest": "1.2.6",
   "versions": [
+    {
+      "versionCode": 19,
+      "versionName": "1.2.6",
+      "date": "2026-12-09",
+      "size": 9180030,
+      "sha256": "491319b5180ec27ff3fbd73c3f379e1853187fcaddf4f53c1db5434d03c47d47",
+      "apk": "downloads/AuroraTV-1.2.6.apk",
+      "changelog": [
+        "Actualización obligatoria: la app descarga y abre el instalador al arrancar; no se puede posponer.",
+        "Reproductor web: el vídeo se ve en el recuadro (el overlay ya no lo tapa)."
+      ]
+    },
     {
       "versionCode": 18,
       "versionName": "1.2.5",
