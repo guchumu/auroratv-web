@@ -77,6 +77,8 @@
 
   .stage { background: #000; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; position: relative; }
   .stage video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; }
+  /* El overlay tiene display:grid y tapaba el vídeo aunque tuviera [hidden]. */
+  .stage .empty[hidden] { display: none !important; }
   .stage .empty {
     position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
     padding: 24px; color: var(--muted); font-size: 14px;
