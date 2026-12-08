@@ -249,5 +249,13 @@
   </div>
 </footer>
 
+<script>
+// El QR del televisor abre /?code=XXXX: si el hosting no reescribe a cargar.html,
+// redirigimos aquí para que el móvil caiga directamente en la página de carga.
+(() => {
+  const code = new URLSearchParams(location.search).get('code');
+  if (code) location.replace('cargar.html?code=' + encodeURIComponent(code));
+})();
+</script>
 </body>
 </html>
