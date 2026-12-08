@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05060E">
+<title>Aurora TV · Vincular mi lista</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true">
+  <div class="ribbon r1"></div>
+  <div class="ribbon r2"></div>
+  <div class="ribbon r3"></div>
+  <div class="stars"></div>
+</div>
+
+<main class="wrap">
+  <header class="brand">
+    <img src="logo.svg" alt="" class="mark">
+    <div class="brand-text">
+      <h1>Aurora<span>TV</span></h1>
+      <p>Vincula tu lista en 20 segundos</p>
+    </div>
+  </header>
+
+  <!-- STEP 1: code -->
+  <section id="step-code" class="card">
+    <h2 class="step-title"><span class="step-num">1</span> Escribe el código de tu televisor</h2>
+    <p class="hint">Lo verás grande en la pantalla de la TV, en la pantalla de inicio de sesión.</p>
+    <div class="code-row">
+      <input id="code" class="code-input" inputmode="latin" autocomplete="off" autocapitalize="characters"
+             spellcheck="false" maxlength="6" placeholder="ABC123" aria-label="Código de 6 caracteres">
+      <button id="code-btn" class="btn primary">Continuar</button>
+    </div>
+    <p id="code-error" class="error" hidden></p>
+    <details class="help">
+      <summary>¿Dónde encuentro el código?</summary>
+      <ol>
+        <li>Enciende la TV y abre <strong>Aurora TV</strong>.</li>
+        <li>Elige <strong>“Código de 6 caracteres”</strong> en la pantalla de acceso.</li>
+        <li>El código aparece en grande junto a un QR: escanéalo con la cámara y este formulario se rellena solo.</li>
+      </ol>
+    </details>
+  </section>
+
+  <!-- STEP 2: credentials -->
+  <section id="step-form" class="card" hidden>
+    <h2 class="step-title"><span class="step-num">2</span> Tu lista</h2>
+    <p class="hint">Código vinculado: <strong id="linked-code">——</strong> · caduca en <span id="ttl">15</span> min</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="xtream" role="tab">Xtream Codes</button>
+      <button class="tab" data-tab="m3u" role="tab">Lista M3U</button>
+    </div>
+
+    <form id="f-xtream" class="pane" autocomplete="off">
+      <label>Servidor
+        <input name="host" type="text" inputmode="url" placeholder="http://mi-servidor.com:8080" required>
+      </label>
+      <label>Usuario
+        <input name="username" type="text" autocapitalize="none" spellcheck="false" placeholder="usuario" required>
+      </label>
+      <label>Contraseña
+        <input name="password" type="password" autocapitalize="none" spellcheck="false" placeholder="contraseña">
+      </label>
+      <p class="tiny">Acepta también el formato <code>http://host:puerto/get.php?username=…&amp;password=…</code>.</p>
+    </form>
+
+    <form id="f-m3u" class="pane" autocomplete="off" hidden>
+      <label>Enlace de la lista M3U
+        <input name="url" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://servidor.com/lista/usuario/contraseña" required>
+      </label>
+      <label>Nombre (opcional)
+        <input name="name" type="text" placeholder="Casa" maxlength="60">
+      </label>
+      <p class="tiny">Si tu proveedor te dio un enlace <code>get.php?...&amp;type=m3u_plus</code>, pégalo tal cual.</p>
+    </form>
+
+    <button id="send" class="btn primary big">Enviar a la TV</button>
+    <p id="form-error" class="error" hidden></p>
+  </section>
+
+  <!-- STEP 3: done -->
+  <section id="step-done" class="card done" hidden>
+    <div class="check" aria-hidden="true">✓</div>
+    <h2>¡Listo!</h2>
+    <p>Tu lista viaja hacia la televisión. En unos segundos verás tus canales.</p>
+    <button id="again" class="btn ghost">Vincular otra TV</button>
+  </section>
+
+  <footer>
+    <span>Aurora TV · acceso seguro por código temporal</span>
+    <a href="/api/health" target="_blank" rel="noreferrer">estado</a>
+  </footer>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

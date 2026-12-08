@@ -6,6 +6,13 @@ AddType application/json .json
   RewriteEngine On
   RewriteRule ^player/?$ player.html [L]
   RewriteRule ^versiones/?$ versiones.html [L]
+  RewriteRule ^api/health/?$ api/health.php [L]
+  RewriteRule ^api/session/?$ api/session.php [L]
+  RewriteRule ^api/session/([A-Za-z0-9]{4,12})/?$ api/session.php?code=$1 [L,QSA]
+  RewriteCond %{QUERY_STRING} (^|&)code= [NC]
+  RewriteRule ^$ cargar.html [L]
+  RewriteRule ^cargar/?$ cargar.html [L]
+  RewriteRule ^(server|data)/ - [F,L]
 </IfModule>
 <IfModule mod_headers.c>
   <FilesMatch "\.(apk|sha256)$">
