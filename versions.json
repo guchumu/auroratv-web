@@ -1,6 +1,18 @@
 {
-  "latest": "1.2.7",
+  "latest": "1.2.8",
   "versions": [
+    {
+      "versionCode": 21,
+      "versionName": "1.2.8",
+      "date": "2026-12-09",
+      "size": 9196414,
+      "sha256": "559fc00e69ef8fcf12eef7139b701fc573dd45ea07a726bf399b9c5e8a2196ce",
+      "apk": "downloads/AuroraTV-1.2.8.apk",
+      "changelog": [
+        "El editor de URL del servicio remoto se abre en un diálogo que sí cabe en pantalla (antes quedaba cortado y no se podía escribir).",
+        "Mantiene favoritos y orden de categorías de 1.2.7."
+      ]
+    },
     {
       "versionCode": 20,
       "versionName": "1.2.7",
