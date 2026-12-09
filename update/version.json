@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "1.2.8",
-  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.8.apk",
-  "changelog": "Editor de URL del servicio remoto visible y usable.",
+  "versionCode": 22,
+  "versionName": "1.2.9",
+  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.9.apk",
+  "changelog": "Favoritos: un solo toggle al mantener OK.",
   "force": true
 }

@@ -1,6 +1,18 @@
 {
-  "latest": "1.2.8",
+  "latest": "1.2.9",
   "versions": [
+    {
+      "versionCode": 22,
+      "versionName": "1.2.9",
+      "date": "2026-12-09",
+      "size": 9180030,
+      "sha256": "bdfa722fd57f5bb0d4c861e4f0bca71e9cf073ee8c49f80c3b09dcad092f44f6",
+      "apk": "downloads/AuroraTV-1.2.9.apk",
+      "changelog": [
+        "Arreglado el doble toggle de favoritos: ahora el OK mantenido añade o quita una sola vez.",
+        "Mantiene el orden de categorías y la fila Favoritos."
+      ]
+    },
     {
       "versionCode": 21,
       "versionName": "1.2.8",
