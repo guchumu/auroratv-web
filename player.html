@@ -96,6 +96,13 @@
   .now.error .dot { background: var(--bad); }
   .now .name { color: var(--text); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .now .state { margin-left: auto; flex: none; }
+  .now .cast {
+    flex: none; margin-left: 10px; border: 1px solid var(--line);
+    background: rgba(255,255,255,.06); color: var(--text); border-radius: 8px;
+    padding: 6px 10px; font-size: 12px; cursor: pointer;
+  }
+  .now .cast:hover { background: rgba(255,255,255,.12); }
+  .now .cast.on { border-color: rgba(52,211,153,.5); color: #bbf7d0; }
 
   .side { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
   .side-head { padding: 14px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
@@ -141,7 +148,7 @@
       <a href="./">Inicio</a>
       <a href="versiones.html">Versiones</a>
       <a href="cargar.html">Cargar lista</a>
-      <a class="cta" href="downloads/AuroraTV-1.2.6.apk">Descargar APK</a>
+      <a class="cta" href="downloads/AuroraTV-1.2.7.apk">Descargar APK</a>
     </nav>
   </div>
 </header>
@@ -155,13 +162,15 @@
     <button class="btn" id="go" type="submit">Cargar lista</button>
   </form>
   <p class="hint">
-    También vale cualquier enlace <code>.m3u</code> / <code>.m3u8</code>. La lista se lee a través de tu servidor
+    También vale cualquier enlace <code>.m3u</code> / <code>.m3u8</code>. En iPhone/iPad, el botón de
+    <strong>AirPlay</strong> aparece en los controles del vídeo. Para Chromecast usa <strong>Cast</strong>.
+    La lista se lee a través de tu servidor
     Aurora para saltar el bloqueo CORS del panel; el vídeo se reproduce en tu navegador.
   </p>
 
   <div class="layout">
     <section class="stage">
-      <video id="video" controls playsinline preload="none"></video>
+      <video id="video" controls playsinline preload="none" x-webkit-airplay="allow" webkit-playsinline></video>
       <div class="empty" id="empty">
         <div><strong>Elige un canal para empezar</strong>Pega tu enlace M3U arriba y pulsa «Cargar lista».</div>
       </div>
@@ -169,6 +178,7 @@
         <span class="dot"></span>
         <span class="name" id="now-name">Sin reproducción</span>
         <span class="state" id="now-state"></span>
+        <button type="button" class="cast" id="cast" hidden>Cast</button>
       </div>
     </section>
 
@@ -486,6 +496,7 @@
         video.play().catch(() => {});
         setNow(ch.name, 'Reproduciendo', 'live');
       }
+      if (castSession) castMedia(ch);
     } catch (e) {
       setNow(ch.name, humanError(e), 'error');
     }
@@ -562,6 +573,83 @@
   });
 
   video.addEventListener('play', () => { empty.hidden = true; });
+
+
+  // ---------------------------------------------------------------- Chromecast / AirPlay
+  let castCtx = null;
+  let castSession = null;
+
+  function updateCastButton() {
+    const b = document.getElementById('cast');
+    if (!b) return;
+    if (!castCtx) { b.hidden = true; return; }
+    b.hidden = false;
+    if (castSession) {
+      const dev = castSession.getCastDevice ? castSession.getCastDevice().friendlyName : 'TV';
+      b.textContent = 'Cast: ' + dev;
+      b.classList.add('on');
+    } else {
+      b.textContent = 'Cast';
+      b.classList.remove('on');
+    }
+  }
+
+  async function castMedia(ch) {
+    if (!castCtx) return;
+    if (!ch) { showBanner('Elige un canal antes de enviarlo a la TV.', false); return; }
+    try {
+      let session = castCtx.getCurrentSession();
+      if (!session) session = await castCtx.requestSession();
+      const src = new URL(proxied(ch.url), location.href).toString();
+      const hls = /\.m3u8(\?|$)/i.test(ch.url) || !/\.[a-z0-9]{2,5}(\?|$)/i.test(ch.url);
+      if (!hls) {
+        showBanner('Este canal no es HLS; Chromecast puede no reproducirlo.', false);
+      }
+      const info = new chrome.cast.media.MediaInfo(src, hls ? 'application/x-mpegurl' : 'video/mp4');
+      info.streamType = chrome.cast.media.StreamType.LIVE;
+      info.metadata = new chrome.cast.media.GenericMediaMetadata();
+      info.metadata.title = ch.name;
+      await session.loadMedia(new chrome.cast.media.LoadRequest(info));
+      video.pause();
+      showBanner('Enviado a ' + (session.getCastDevice ? session.getCastDevice().friendlyName : 'TV'), true);
+      setNow(ch.name, 'En la TV (Cast)', 'live');
+    } catch (e) {
+      showBanner('No se pudo enviar a Chromecast: ' + humanError(e), false);
+    }
+  }
+
+  function initCast() {
+    if (!window.cast || !window.chrome || !chrome.cast) return;
+    try {
+      castCtx = cast.framework.CastContext.getInstance();
+      castCtx.setOptions({
+        receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+        autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+      });
+      castCtx.addEventListener(cast.framework.CastContextEventType.SESSION_STATE_CHANGED, (ev) => {
+        const st = ev.sessionState;
+        castSession = (st === cast.framework.SessionState.SESSION_STARTED ||
+                       st === cast.framework.SessionState.SESSION_RESUMED)
+          ? castCtx.getCurrentSession() : null;
+        updateCastButton();
+        if (!castSession && current) setNow(current.name, 'En directo', 'live');
+      });
+      updateCastButton();
+    } catch { castCtx = null; }
+  }
+
+  window.__onGCastApiAvailable = (ok) => { if (ok) initCast(); };
+
+  if (location.protocol === 'https:') {
+    const s = document.createElement('script');
+    s.src = 'https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1';
+    document.head.appendChild(s);
+  }
+
+  document.getElementById('cast')?.addEventListener('click', () => {
+    if (!castCtx) { showBanner('Chromecast no está disponible en este navegador. En Safari usa AirPlay en los controles del vídeo.', false); return; }
+    castMedia(current);
+  });
 
   // ---------------------------------------------------------------- arranque
 

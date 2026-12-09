@@ -1,6 +1,19 @@
 {
-  "latest": "1.2.6",
+  "latest": "1.2.7",
   "versions": [
+    {
+      "versionCode": 20,
+      "versionName": "1.2.7",
+      "date": "2026-12-09",
+      "size": 9180030,
+      "sha256": "ad69ec163f8717748ac64d72b64f2634eb1a8f0f86614974c759eec2593da3c9",
+      "apk": "downloads/AuroraTV-1.2.7.apk",
+      "changelog": [
+        "Favoritos: mantén OK sobre un canal para añadirlo o quitarlo.",
+        "Orden de categorías: mantén OK sobre una categoría (o MENU) para subir, bajar o poner al principio.",
+        "M+ LALIGA, DAZN LALIGA y M+ LIGA DE CAMPEONES salen arriba por defecto."
+      ]
+    },
     {
       "versionCode": 19,
       "versionName": "1.2.6",
