@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "1.2.10",
-  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.10.apk",
-  "changelog": "Reintentos con VPN automática y lista protegida.",
+  "versionCode": 24,
+  "versionName": "1.2.11",
+  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.11.apk",
+  "changelog": "Tarjetas de canal en gris claro y servicio remoto más robusto.",
   "force": true
 }
