@@ -1,6 +1,20 @@
 {
-  "latest": "1.2.9",
+  "latest": "1.2.10",
   "versions": [
+    {
+      "versionCode": 23,
+      "versionName": "1.2.10",
+      "date": "2026-12-14",
+      "size": 9196418,
+      "sha256": "3fd58462bcd29d431bf795c2989c5aede06f54b796507f921e174bc574ff1368",
+      "apk": "downloads/AuroraTV-1.2.10.apk",
+      "changelog": [
+        "Si la lista falla: reintento, y al segundo fallo activa la VPN y reintenta sola.",
+        "La lista y la fuente nunca se borran por un fallo: descarga a archivo temporal y solo reemplaza si es válida.",
+        "Panel de progreso con los pasos (intento 1, error, VPN, listo) y botón Cancelar.",
+        "Funciona con M3U, Xtream y cualquier fuente."
+      ]
+    },
     {
       "versionCode": 22,
       "versionName": "1.2.9",
