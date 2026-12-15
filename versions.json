@@ -1,6 +1,19 @@
 {
-  "latest": "1.2.11",
+  "latest": "1.2.12",
   "versions": [
+    {
+      "versionCode": 25,
+      "versionName": "1.2.12",
+      "date": "2026-12-15",
+      "size": 9196578,
+      "sha256": "a897f8136cfed069f6eed85d41c2c7a921d79b62bc3c68f1c78c5f1fa6d38ba6",
+      "apk": "downloads/AuroraTV-1.2.12.apk",
+      "changelog": [
+        "Ajustes → Diagnóstico → Enviar log: sube el registro y muestra un código de 6 dígitos para soporte.",
+        "Soporte consulta el log en https://auroratv.acortador.vip/logs.html con ese código.",
+        "Se mantienen la carga local y la web, y la recuperación con VPN."
+      ]
+    },
     {
       "versionCode": 24,
       "versionName": "1.2.11",

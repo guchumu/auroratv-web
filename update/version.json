@@ -1,7 +1,7 @@
 {
-  "versionCode": 24,
-  "versionName": "1.2.11",
-  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.11.apk",
-  "changelog": "Tarjetas de canal en gris claro y servicio remoto más robusto.",
+  "versionCode": 25,
+  "versionName": "1.2.12",
+  "apkUrl": "https://guchumu.github.io/auroratv-web/update/AuroraTV-1.2.12.apk",
+  "changelog": "Enviar log con código de 6 dígitos para soporte.",
   "force": true
 }

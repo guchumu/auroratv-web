@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Aurora TV · Log de diagnóstico</title>
+<style>
+body{background:#05060e;color:#e9eefc;font:16px system-ui,sans-serif;margin:0;padding:32px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:24px;margin:0 0 8px}
+p{color:#9aa3c0}
+input{font:18px monospace;letter-spacing:6px;padding:12px 14px;border-radius:10px;border:1px solid #2a3350;background:#0d1428;color:#fff;width:180px;text-align:center}
+button{padding:12px 18px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:700;cursor:pointer}
+pre{background:#0a1020;border:1px solid #1c2540;border-radius:12px;padding:18px;white-space:pre-wrap;word-break:break-word;font:12.5px/1.5 monospace;max-height:70vh;overflow:auto}
+.err{color:#fecdd3}.ok{color:#bbf7d0}
+</style>
+<div class="wrap">
+<h1>Log de diagnóstico</h1>
+<p>Pide al cliente el código de 6 dígitos que muestra la TV en <strong>Ajustes → Diagnóstico → Enviar log</strong>.</p>
+<form id="f"><input id="code" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="off">
+<button>Ver log</button></form>
+<p id="st"></p>
+<pre id="out" hidden></pre>
+</div>
+<script>
+const f=document.getElementById('f'), code=document.getElementById('code'), st=document.getElementById('st'), out=document.getElementById('out');
+const API = location.hostname.endsWith('.github.io') ? 'https://auroratv.acortador.vip' : '';
+f.addEventListener('submit', async (e)=>{
+  e.preventDefault(); out.hidden=true; st.className=''; st.textContent='Buscando…';
+  const c=code.value.replace(/\D/g,'').slice(0,6);
+  if(c.length!==6){st.className='err';st.textContent='El código tiene 6 dígitos.';return;}
+  try{
+    const r=await fetch(API+'/api/logs/'+c,{cache:'no-store'});
+    if(!r.ok){const j=await r.json().catch(()=>({}));st.className='err';st.textContent=j.error||('HTTP '+r.status);return;}
+    const j=await r.json();
+    st.className='ok'; st.textContent='Recibido '+(j.device||'')+' · '+(j.log.length)+' caracteres';
+    out.textContent=j.log; out.hidden=false;
+  }catch(_){st.className='err';st.textContent='No se pudo consultar.';}
+});
+</script>
+</html>
