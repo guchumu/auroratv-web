@@ -1,6 +1,18 @@
 {
-  "latest": "1.2.13",
+  "latest": "1.2.14",
   "versions": [
+    {
+      "versionCode": 27,
+      "versionName": "1.2.14",
+      "date": "2026-12-28",
+      "size": 9196578,
+      "sha256": "92880f10e3879e084e415e565e564728ef403f3f528162aa9f400b387ed2535c",
+      "apk": "downloads/AuroraTV-1.2.14.apk",
+      "changelog": [
+        "Al volver de un canal se recupera la categoría y el foco en el último canal (también al reabrir la app).",
+        "Incluye las mejoras de 1.2.13: ajustes con iconos, buscador arriba, selector de búfer en el reproductor y log por email."
+      ]
+    },
     {
       "versionCode": 26,
       "versionName": "1.2.13",
