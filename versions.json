@@ -1,6 +1,21 @@
 {
-  "latest": "1.2.12",
+  "latest": "1.2.13",
   "versions": [
+    {
+      "versionCode": 26,
+      "versionName": "1.2.13",
+      "date": "2026-12-28",
+      "size": 9196578,
+      "sha256": "f0116712f49f30cb9415dec94c6ecddac9407277e4024d7d68cbba7605badc9c",
+      "apk": "downloads/AuroraTV-1.2.13.apk",
+      "changelog": [
+        "Al volver del reproductor se restaura la categoría y el canal donde se estaba.",
+        "Ajustes: opciones como botones grandes con iconos, más claras para la TV.",
+        "Buscar canales arriba en el menú lateral.",
+        "Nuevo selector de búfer en el reproductor (Auto/Económico/Equilibrado/Máximo) y aviso visible cuando el auto-ajuste amplía el colchón.",
+        "Copia silenciosa del log al correo de soporte al enviarlo."
+      ]
+    },
     {
       "versionCode": 25,
       "versionName": "1.2.12",

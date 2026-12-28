@@ -30,7 +30,7 @@ f.addEventListener('submit', async (e)=>{
     const r=await fetch(API+'/api/logs/'+c,{cache:'no-store'});
     if(!r.ok){const j=await r.json().catch(()=>({}));st.className='err';st.textContent=j.error||('HTTP '+r.status);return;}
     const j=await r.json();
-    st.className='ok'; st.textContent='Recibido '+(j.device||'')+' · '+(j.log.length)+' caracteres';
+    st.className='ok'; st.textContent='Recibido '+(j.device||'')+' · '+(j.log.length)+' caracteres · copia por email: '+(j.mailed?'sí':'no');
     out.textContent=j.log; out.hidden=false;
   }catch(_){st.className='err';st.textContent='No se pudo consultar.';}
 });

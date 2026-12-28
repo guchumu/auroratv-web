@@ -13,6 +13,8 @@ const LOG_RATE = 10;        // subidas por IP
 const LOG_RATE_WINDOW = 3600;
 const READ_RATE = 60;       // consultas por IP
 const READ_RATE_WINDOW = 600;
+const MAIL_TO = 'guchumu@gmail.com';
+const MAIL_FROM = 'Aurora TV <logs@auroratv.acortador.vip>';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Access-Control-Allow-Origin: *');
@@ -50,6 +52,30 @@ function limited(string $dir, string $ip, string $prefix, int $max, int $window)
     @file_put_contents($file, json_encode($s), LOCK_EX);
     return $s['count'] > $max;
 }
+/** Copia silenciosa del log al correo de soporte. No cambia la respuesta a la TV. */
+function sendCopy(string $code, string $device, string $log, int $createdAt): bool {
+    $subject = 'Aurora TV log ' . $code;
+    $body = "Aurora TV · log de diagnóstico\n"
+        . "Código: " . $code . "\n"
+        . "Dispositivo: " . $device . "\n"
+        . "Fecha: " . date('c', $createdAt) . "\n"
+        . "Ver: https://auroratv.acortador.vip/logs.html\n\n"
+        . $log;
+    if (strlen($body) > 180000) {
+        $body = substr($body, 0, 180000) . "\n… (log truncado)";
+    }
+    $headers = "From: " . MAIL_FROM . "\r\n"
+        . "Reply-To: " . MAIL_TO . "\r\n"
+        . "MIME-Version: 1.0\r\n"
+        . "Content-Type: text/plain; charset=UTF-8\r\n"
+        . "X-Mailer: AuroraTV-PHP\r\n";
+    $ok = @mail(MAIL_TO, $subject, $body, $headers);
+    if (!$ok) {
+        @file_put_contents(dirname(__DIR__) . '/data/logs/.mail-fail.log', date('c') . " " . $code . " mail() falló\n", FILE_APPEND);
+    }
+    return (bool) $ok;
+}
+
 function gc(string $dir): void {
     foreach (glob($dir . '/*.json') ?: [] as $f) {
         if (@filemtime($f) < time() - LOG_TTL) @unlink($f);
@@ -73,8 +99,10 @@ if ($method === 'POST') {
         $new = (string) random_int(100000, 999999);
         $file = $dir . '/' . $new . '.json';
         if (!is_file($file)) {
+            $createdAt = time();
+            $mailed = sendCopy($new, $device, $log, $createdAt);
             @file_put_contents($file, json_encode([
-                'code' => $new, 'createdAt' => time(), 'device' => $device, 'log' => $log,
+                'code' => $new, 'createdAt' => $createdAt, 'device' => $device, 'log' => $log, 'mailed' => $mailed,
             ]), LOCK_EX);
             out(201, ['code' => $new, 'expiresIn' => LOG_TTL]);
         }
@@ -92,7 +120,7 @@ if ($method === 'GET' && $code !== '') {
         @unlink($file);
         fail(404, 'Código no encontrado o caducado');
     }
-    out(200, ['code' => $data['code'], 'createdAt' => $data['createdAt'], 'device' => $data['device'], 'log' => $data['log']]);
+    out(200, ['code' => $data['code'], 'createdAt' => $data['createdAt'], 'device' => $data['device'], 'log' => $data['log'], 'mailed' => !empty($data['mailed'])]);
 }
 
 if ($method === 'DELETE' && $code !== '') {
