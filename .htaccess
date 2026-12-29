@@ -4,6 +4,7 @@ AddType application/vnd.apple.mpegurl .m3u8
 AddType application/json .json
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteRule ^latest/?$ latest.apk [R=302,L,NC]
   RewriteRule ^player/?$ player.html [L]
   RewriteRule ^versiones/?$ versiones.html [L]
   RewriteRule ^api/health/?$ api/health.php [L]
@@ -20,6 +21,9 @@ AddType application/json .json
 <IfModule mod_headers.c>
   <FilesMatch "\.(apk|sha256)$">
     Header set Cache-Control "public, max-age=3600"
+  </FilesMatch>
+  <FilesMatch "^latest\.apk$">
+    Header set Cache-Control "no-store"
   </FilesMatch>
   <FilesMatch "version\.json$">
     Header set Cache-Control "no-store"

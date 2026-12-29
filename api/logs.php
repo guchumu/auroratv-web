@@ -68,8 +68,9 @@ function sendCopy(string $code, string $device, string $log, int $createdAt): bo
         . "Reply-To: " . MAIL_TO . "\r\n"
         . "MIME-Version: 1.0\r\n"
         . "Content-Type: text/plain; charset=UTF-8\r\n"
+        . "Auto-Submitted: auto-generated\r\n"
         . "X-Mailer: AuroraTV-PHP\r\n";
-    $ok = @mail(MAIL_TO, $subject, $body, $headers);
+    $ok = @mail(MAIL_TO, $subject, $body, $headers, '-f logs@auroratv.acortador.vip');
     if (!$ok) {
         @file_put_contents(dirname(__DIR__) . '/data/logs/.mail-fail.log', date('c') . " " . $code . " mail() falló\n", FILE_APPEND);
     }
